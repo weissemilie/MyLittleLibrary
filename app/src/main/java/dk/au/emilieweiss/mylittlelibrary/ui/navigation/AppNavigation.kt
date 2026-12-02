@@ -17,6 +17,7 @@ import androidx.navigation.navArgument
 import dk.au.emilieweiss.mylittlelibrary.ui.auth.AuthViewModel
 import dk.au.emilieweiss.mylittlelibrary.ui.auth.LoginScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.auth.RegisterScreen
+import dk.au.emilieweiss.mylittlelibrary.ui.friends.FriendLibraryScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.friends.FriendSearchScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.friends.FriendsScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.library.BookDetailScreen
@@ -91,7 +92,16 @@ fun AppNavigation() {
             }
             composable(Screen.Scan.route) { ScanScreen() }
             composable(Screen.Friends.route) {
-                FriendsScreen(onSearchClick = { navController.navigate(Screen.FriendSearch.route) })
+                FriendsScreen(
+                    onSearchClick = { navController.navigate(Screen.FriendSearch.route) },
+                    onFriendClick = { id -> navController.navigate(Screen.FriendLibrary.createRoute(id)) }
+                )
+            }
+            composable(
+                route = Screen.FriendLibrary.route,
+                arguments = listOf(navArgument("friendId") { type = NavType.StringType })
+            ) {
+                FriendLibraryScreen(onBackClick = { navController.popBackStack() })
             }
             composable(Screen.FriendSearch.route) {
                 FriendSearchScreen(onBackClick = { navController.popBackStack() })

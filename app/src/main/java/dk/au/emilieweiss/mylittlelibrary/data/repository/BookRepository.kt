@@ -15,13 +15,14 @@ class BookRepository(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
-    private fun booksCollection(): CollectionReference {
-        val uid = auth.currentUser?.uid ?: error("Ingen bruger er logget ind")
+    private fun booksCollection(uid: String? = null): CollectionReference {
+        val uid = uid ?: auth.currentUser?.uid ?: error("Ingen bruger er logget ind")
         return firestore.collection("users").document(uid).collection("books")
     }
 
-    fun getBooks(): Flow<List<Book>> = callbackFlow {
-        val registration = booksCollection()
+    /** Henter bøger for [uid], eller for den aktuelle bruger hvis uid udelades. */
+    fun getBooks(uid: String? = null): Flow<List<Book>> = callbackFlow {
+        val registration = booksCollection(uid)
             .orderBy("addedAt", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
