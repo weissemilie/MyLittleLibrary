@@ -20,7 +20,7 @@ data class BookDetailUiState(
     val isDeleted: Boolean = false
 )
 
-class BookDetailViewModel(
+class BookDetailViewModel @JvmOverloads constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: BookRepository = BookRepository()
 ) : ViewModel() {

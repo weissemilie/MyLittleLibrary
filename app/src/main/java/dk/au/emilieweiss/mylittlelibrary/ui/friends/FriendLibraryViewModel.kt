@@ -20,7 +20,7 @@ data class FriendLibraryUiState(
     val error: String? = null
 )
 
-class FriendLibraryViewModel(
+class FriendLibraryViewModel @JvmOverloads constructor(
     savedStateHandle: SavedStateHandle,
     private val bookRepository: BookRepository = BookRepository(),
     private val friendRepository: FriendRepository = FriendRepository()
