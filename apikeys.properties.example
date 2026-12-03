@@ -1,0 +1,2 @@
+# Kopiér til apikeys.properties (ligger i .gitignore) og udfyld nøglen
+GOOGLE_BOOKS_API_KEY=

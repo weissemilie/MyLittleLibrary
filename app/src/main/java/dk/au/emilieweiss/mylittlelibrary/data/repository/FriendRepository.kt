@@ -24,6 +24,12 @@ class FriendRepository(
 
     private val friendships get() = firestore.collection("friendships")
 
+    companion object {
+        /** Venskabets dokument-id: de to uid sorteret alfabetisk og sat sammen med understreg. */
+        fun friendshipId(uidA: String, uidB: String): String =
+            listOf(uidA, uidB).sorted().joinToString("_")
+    }
+
     suspend fun findUserByEmail(email: String): User? {
         val normalized = AuthRepository.normalizeEmail(email)
         if (normalized.isEmpty()) return null
@@ -46,13 +52,12 @@ class FriendRepository(
             ?: throw FriendException("Vi kunne ikke finde en bruger med den email.")
         if (friend.uid == myUid) throw FriendException("Du kan ikke tilføje dig selv som ven.")
 
-        val existing = friendships.whereArrayContains("users", myUid).get().await()
-        val alreadyFriends = existing.documents.any {
-            (it.get("users") as? List<*>)?.contains(friend.uid) == true
+        val doc = friendships.document(friendshipId(myUid, friend.uid))
+        if (doc.get().await().exists()) {
+            throw FriendException("Du er allerede venner med ${friend.displayName}.")
         }
-        if (alreadyFriends) throw FriendException("Du er allerede venner med ${friend.displayName}.")
 
-        friendships.add(
+        doc.set(
             mapOf(
                 "users" to listOf(myUid, friend.uid),
                 "createdAt" to FieldValue.serverTimestamp()
@@ -88,10 +93,6 @@ class FriendRepository(
     }
 
     suspend fun removeFriend(friendUid: String) {
-        val myUid = currentUid()
-        val snapshot = friendships.whereArrayContains("users", myUid).get().await()
-        snapshot.documents
-            .filter { (it.get("users") as? List<*>)?.contains(friendUid) == true }
-            .forEach { it.reference.delete().await() }
+        friendships.document(friendshipId(currentUid(), friendUid)).delete().await()
     }
 }

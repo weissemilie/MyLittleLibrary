@@ -7,6 +7,7 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
     private const val BASE_URL = "https://openlibrary.org/"
+    private const val GOOGLE_BOOKS_BASE_URL = "https://www.googleapis.com/"
     private const val USER_AGENT = "MyLittleLibrary/1.0 (studieprojekt)"
 
     private val okHttpClient: OkHttpClient by lazy {
@@ -32,5 +33,14 @@ object RetrofitClient {
             .build()
     }
 
+    private val googleBooksRetrofit: Retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(GOOGLE_BOOKS_BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
+
     val openLibraryApi: OpenLibraryApi by lazy { retrofit.create(OpenLibraryApi::class.java) }
+    val googleBooksApi: GoogleBooksApi by lazy { googleBooksRetrofit.create(GoogleBooksApi::class.java) }
 }
