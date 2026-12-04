@@ -15,9 +15,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -40,12 +41,13 @@ fun RegisterScreen(
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    val passwordState = rememberTextFieldState()
 
     LaunchedEffect(uiState.isLoggedIn) {
         if (uiState.isLoggedIn) onLoggedIn()
     }
     LaunchedEffect(Unit) { onClearError() }
+    LaunchedEffect(passwordState.text) { onClearError() }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -73,15 +75,11 @@ fun RegisterScreen(
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it; onClearError() },
+        OutlinedSecureTextField(
+            state = passwordState,
             label = { Text("Adgangskode") },
             supportingText = { Text("Mindst 6 tegn") },
-            singleLine = true,
             enabled = !uiState.isLoading,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth()
         )
         uiState.error?.let {
@@ -90,7 +88,7 @@ fun RegisterScreen(
         }
         Spacer(Modifier.height(24.dp))
         Button(
-            onClick = { onSignUp(name, email, password) },
+            onClick = { onSignUp(name, email, passwordState.text.toString()) },
             enabled = !uiState.isLoading,
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
         ) {
