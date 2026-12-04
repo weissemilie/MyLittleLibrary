@@ -2,6 +2,7 @@ package dk.au.emilieweiss.mylittlelibrary.ui.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
@@ -25,8 +26,19 @@ val bottomNavItems = listOf(
     BottomNavItem(Screen.Library, "Bibliotek", Icons.Default.Home),
     BottomNavItem(Screen.Scan, "Scan", Icons.Default.Add),
     BottomNavItem(Screen.Friends, "Venner", Icons.Default.Person),
-    BottomNavItem(Screen.Requests, "Lån", Icons.Default.Notifications),
+    BottomNavItem(Screen.Requests, "Anmodninger", Icons.Default.Notifications),
+    BottomNavItem(Screen.Loans, "Lån", Icons.Default.DateRange),
 )
+
+/** Hvilken fane en rute hører til. Undersider markerer deres fane; Login og Register har ingen. */
+fun tabFor(route: String?): Screen? = when (route) {
+    Screen.Library.route, Screen.BookDetail.route -> Screen.Library
+    Screen.Scan.route -> Screen.Scan
+    Screen.Friends.route, Screen.FriendSearch.route, Screen.FriendLibrary.route -> Screen.Friends
+    Screen.Requests.route -> Screen.Requests
+    Screen.Loans.route -> Screen.Loans
+    else -> null
+}
 
 @Composable
 fun BottomBar(navController: NavHostController, pendingRequestCount: Int = 0) {
@@ -36,12 +48,12 @@ fun BottomBar(navController: NavHostController, pendingRequestCount: Int = 0) {
     NavigationBar {
         bottomNavItems.forEach { item ->
             NavigationBarItem(
-                selected = currentRoute == item.screen.route,
+                selected = tabFor(currentRoute) == item.screen,
                 onClick = {
+                    // Tryk på en fane fører altid til fanens startskærm, også fra en underside.
                     navController.navigate(item.screen.route) {
-                        popUpTo(Screen.Library.route) { saveState = true }
+                        popUpTo(Screen.Library.route)
                         launchSingleTop = true
-                        restoreState = true
                     }
                 },
                 icon = {
@@ -58,7 +70,14 @@ fun BottomBar(navController: NavHostController, pendingRequestCount: Int = 0) {
                         Icon(item.icon, contentDescription = item.label)
                     }
                 },
-                label = { Text(item.label) }
+                label = {
+                    Text(
+                        item.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             )
         }
     }

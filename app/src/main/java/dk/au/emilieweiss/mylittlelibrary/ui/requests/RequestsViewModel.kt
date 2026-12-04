@@ -26,8 +26,15 @@ data class RequestsUiState(
     /** Bruges til badgen på Lån i bundbjælken. */
     val pendingIncomingCount: Int get() = incoming.count { it.status == RequestStatus.PENDING }
 
-    val activeIncoming: List<BorrowRequest> get() = incoming.filterNot { RequestStatus.isFinished(it.status) }
-    val activeOutgoing: List<BorrowRequest> get() = outgoing.filterNot { RequestStatus.isFinished(it.status) }
+    /** Anmodninger der ikke er udleveret endnu (fanen Anmodninger). */
+    val openIncoming: List<BorrowRequest> get() = incoming.filter { RequestStatus.isOpenRequest(it.status) }
+    val openOutgoing: List<BorrowRequest> get() = outgoing.filter { RequestStatus.isOpenRequest(it.status) }
+
+    /** Udleverede lån, med de forfaldne først (tidligste afleveringsdato øverst). */
+    val lentOut: List<BorrowRequest>
+        get() = incoming.filter { it.status == RequestStatus.HANDED_OVER }.sortedBy(::dueMillis)
+    val borrowed: List<BorrowRequest>
+        get() = outgoing.filter { it.status == RequestStatus.HANDED_OVER }.sortedBy(::dueMillis)
 
     val history: List<HistoryEntry>
         get() = (incoming.filter { RequestStatus.isFinished(it.status) }.map { HistoryEntry(it, true) } +
@@ -37,6 +44,8 @@ data class RequestsUiState(
                 (r.returnedAt ?: r.handedOverAt ?: r.createdAt)?.toDate()?.time ?: 0L
             }
 }
+
+private fun dueMillis(request: BorrowRequest): Long = request.dueDate?.toDate()?.time ?: Long.MAX_VALUE
 
 class RequestsViewModel(
     private val repository: RequestRepository = RequestRepository()

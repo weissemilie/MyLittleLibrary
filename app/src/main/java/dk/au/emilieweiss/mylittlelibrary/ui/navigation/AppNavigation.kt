@@ -23,6 +23,7 @@ import dk.au.emilieweiss.mylittlelibrary.ui.friends.FriendSearchScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.friends.FriendsScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.library.BookDetailScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.library.LibraryScreen
+import dk.au.emilieweiss.mylittlelibrary.ui.loans.LoansScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestsScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestsViewModel
 import dk.au.emilieweiss.mylittlelibrary.ui.scan.ScanScreen
@@ -37,9 +38,9 @@ fun AppNavigation() {
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = currentRoute in bottomNavItems.map { it.screen.route }
+    val showBottomBar = tabFor(currentRoute) != null
 
-    // Én fælles lytter til anmodninger, så badgen og Lån-skærmen deler data. Nøglen sikrer ny
+    // Én fælles lytter til anmodninger, så badgen, Anmodninger og Lån deler data. Nøglen sikrer ny
     // instans (og nye lyttere) hvis en anden bruger logger ind.
     val uid = if (authState.isLoggedIn) FirebaseAuth.getInstance().currentUser?.uid else null
     val requestsViewModel: RequestsViewModel? = uid?.let { viewModel(key = "requests_$it") }
@@ -116,6 +117,9 @@ fun AppNavigation() {
             }
             composable(Screen.Requests.route) {
                 requestsViewModel?.let { RequestsScreen(viewModel = it) }
+            }
+            composable(Screen.Loans.route) {
+                requestsViewModel?.let { LoansScreen(viewModel = it) }
             }
         }
     }
