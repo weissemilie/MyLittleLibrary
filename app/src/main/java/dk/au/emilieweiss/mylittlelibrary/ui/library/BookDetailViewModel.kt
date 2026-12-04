@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dk.au.emilieweiss.mylittlelibrary.data.model.Book
 import dk.au.emilieweiss.mylittlelibrary.data.repository.BookRepository
+import dk.au.emilieweiss.mylittlelibrary.data.repository.RequestRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,8 @@ data class BookDetailUiState(
 
 class BookDetailViewModel @JvmOverloads constructor(
     savedStateHandle: SavedStateHandle,
-    private val repository: BookRepository = BookRepository()
+    private val repository: BookRepository = BookRepository(),
+    private val requestRepository: RequestRepository = RequestRepository()
 ) : ViewModel() {
 
     private val bookId: String = savedStateHandle["bookId"] ?: ""
@@ -47,6 +49,18 @@ class BookDetailViewModel @JvmOverloads constructor(
             try {
                 repository.deleteBook(bookId)
                 _uiState.update { it.copy(isDeleted = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = e.localizedMessage ?: "Noget gik galt") }
+            }
+        }
+    }
+
+    fun markReturned() {
+        viewModelScope.launch {
+            try {
+                requestRepository.markBookReturned(bookId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

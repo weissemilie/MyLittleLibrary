@@ -1,6 +1,7 @@
 package dk.au.emilieweiss.mylittlelibrary.ui.navigation
 
 import androidx.compose.foundation.layout.padding
+import com.google.firebase.auth.FirebaseAuth
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -23,6 +24,7 @@ import dk.au.emilieweiss.mylittlelibrary.ui.friends.FriendsScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.library.BookDetailScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.library.LibraryScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestsScreen
+import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestsViewModel
 import dk.au.emilieweiss.mylittlelibrary.ui.scan.ScanScreen
 
 @Composable
@@ -37,8 +39,14 @@ fun AppNavigation() {
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = currentRoute in bottomNavItems.map { it.screen.route }
 
+    // Én fælles lytter til anmodninger, så badgen og Lån-skærmen deler data. Nøglen sikrer ny
+    // instans (og nye lyttere) hvis en anden bruger logger ind.
+    val uid = if (authState.isLoggedIn) FirebaseAuth.getInstance().currentUser?.uid else null
+    val requestsViewModel: RequestsViewModel? = uid?.let { viewModel(key = "requests_$it") }
+    val pendingRequestCount = requestsViewModel?.uiState?.collectAsState()?.value?.pendingIncomingCount ?: 0
+
     Scaffold(
-        bottomBar = { if (showBottomBar) BottomBar(navController) }
+        bottomBar = { if (showBottomBar) BottomBar(navController, pendingRequestCount) }
     ) { innerPadding ->
         NavHost(
             navController = navController,
@@ -106,7 +114,9 @@ fun AppNavigation() {
             composable(Screen.FriendSearch.route) {
                 FriendSearchScreen(onBackClick = { navController.popBackStack() })
             }
-            composable(Screen.Requests.route) { RequestsScreen() }
+            composable(Screen.Requests.route) {
+                requestsViewModel?.let { RequestsScreen(viewModel = it) }
+            }
         }
     }
 }

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -38,6 +39,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dk.au.emilieweiss.mylittlelibrary.ui.components.BookCover
+import dk.au.emilieweiss.mylittlelibrary.ui.components.dueText
+import dk.au.emilieweiss.mylittlelibrary.ui.components.isOverdue
 import dk.au.emilieweiss.mylittlelibrary.ui.theme.extendedColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -126,7 +129,27 @@ fun BookDetailScreen(
                     DetailRow("Forlag", book.publisher.ifBlank { "Ikke angivet" })
                     DetailRow("Antal sider", book.numberOfPages?.toString() ?: "Ikke angivet")
                     DetailRow("Beskrivelse", book.description.ifBlank { "Ingen beskrivelse" })
-                    DetailRow("Status", book.lentTo?.let { "Udlånt til $it" } ?: "Hjemme")
+                    DetailRow(
+                        "Status",
+                        when {
+                            book.lentTo != null ->
+                                "Udlånt til ${book.lentToName?.takeIf { it.isNotBlank() } ?: "en ven"}"
+                            book.reservedFor != null ->
+                                "Reserveret til ${book.reservedForName?.takeIf { it.isNotBlank() } ?: "en ven"}"
+                            else -> "Hjemme"
+                        }
+                    )
+                    if (book.lentTo != null) {
+                        book.lentDueDate?.let { due ->
+                            Text(
+                                dueText(due),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (isOverdue(due)) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Button(onClick = viewModel::markReturned) { Text("Modtaget tilbage") }
+                    }
                     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
             }

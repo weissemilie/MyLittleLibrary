@@ -14,5 +14,11 @@ data class Book(
     val publisher: String = "",
     val numberOfPages: Int? = null,
     @ServerTimestamp val addedAt: Timestamp? = null,
-    val lentTo: String? = null
+    val lentTo: String? = null,
+    val lentToName: String? = null,
+    /** Afleveringsdato når bogen er udleveret. */
+    val lentDueDate: Timestamp? = null,
+    /** Uid og navn på den, bogen er reserveret til (godkendt, men endnu ikke udleveret). */
+    val reservedFor: String? = null,
+    val reservedForName: String? = null
 )

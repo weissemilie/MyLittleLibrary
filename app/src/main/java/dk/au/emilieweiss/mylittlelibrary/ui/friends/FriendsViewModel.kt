@@ -17,7 +17,6 @@ data class FriendsUiState(
     val friends: List<User> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null,
-    val message: String? = null,
     val isAdding: Boolean = false
 )
 
@@ -42,13 +41,11 @@ class FriendsViewModel(
 
     fun addFriend(email: String, onSuccess: () -> Unit = {}) {
         if (_uiState.value.isAdding) return
-        _uiState.update { it.copy(isAdding = true, error = null, message = null) }
+        _uiState.update { it.copy(isAdding = true, error = null) }
         viewModelScope.launch {
             try {
-                val friend = repository.addFriend(email)
-                _uiState.update {
-                    it.copy(isAdding = false, message = "${friend.displayName} er nu din ven")
-                }
+                repository.addFriend(email)
+                _uiState.update { it.copy(isAdding = false) }
                 onSuccess()
             } catch (e: CancellationException) {
                 throw e
@@ -64,7 +61,6 @@ class FriendsViewModel(
         viewModelScope.launch {
             try {
                 repository.removeFriend(friend.uid)
-                _uiState.update { it.copy(message = "${friend.displayName} er fjernet fra dine venner") }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -77,7 +73,4 @@ class FriendsViewModel(
         _uiState.update { it.copy(error = null) }
     }
 
-    fun clearMessage() {
-        _uiState.update { it.copy(message = null) }
-    }
 }
