@@ -89,7 +89,7 @@ class RequestsViewModel(
             } catch (e: RequestException) {
                 _uiState.update { it.copy(error = e.message) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = "Noget gik galt. Prøv igen.") }
+                _uiState.update { it.copy(error = "Noget gik galt") }
             }
         }
     }

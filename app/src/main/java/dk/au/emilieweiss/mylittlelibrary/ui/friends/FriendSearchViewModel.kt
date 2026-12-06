@@ -69,7 +69,7 @@ class FriendSearchViewModel(
         }
         viewModelScope.launch {
             requestRepository.getOutgoingRequests()
-                .catch { /* Uden anmodninger kan knapperne stadig bruges; selve afsendelsen tjekker igen. */ }
+                .catch {  }
                 .collect { requests ->
                     requestedKeys = requests
                         .filter { it.status == RequestStatus.PENDING }
@@ -86,7 +86,7 @@ class FriendSearchViewModel(
             list.map { friend ->
                 bookRepository.getBooks(friend.uid)
                     .map { books -> books.map { friend to it } }
-                    // En ven hvis bøger ikke kan læses, må ikke ødelægge søgningen hos de andre.
+
                     .catch { emit(emptyList()) }
             }
         ) { lists -> lists.toList().flatten() }
@@ -110,7 +110,7 @@ class FriendSearchViewModel(
             } catch (e: RequestException) {
                 _uiState.update { it.copy(error = e.message) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = "Anmodningen kunne ikke sendes. Prøv igen.") }
+                _uiState.update { it.copy(error = "Anmodningen mislykkedes") }
             } finally {
                 sendingKeys = sendingKeys - key
                 publish()

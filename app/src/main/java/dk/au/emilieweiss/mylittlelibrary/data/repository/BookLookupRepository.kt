@@ -31,19 +31,19 @@ private fun firstSentence(text: String): String {
 
 private fun Exception.toLookupException(source: String): BookLookupException = when (this) {
     is SocketTimeoutException ->
-        BookLookupException("$source svarer for langsomt. Prøv igen om lidt.", this)
+        BookLookupException("$source svarer for langsomt", this)
     is UnknownHostException, is ConnectException ->
-        BookLookupException("Kunne ikke få forbindelse. Tjek din internetforbindelse.", this)
+        BookLookupException("Ingen forbindelse", this)
     is SSLException ->
-        BookLookupException("Den sikre forbindelse til $source kunne ikke oprettes.", this)
+        BookLookupException("Sikker forbindelse til $source mislykkedes", this)
     is HttpException ->
-        BookLookupException("$source svarede med en fejl (${code()}). Prøv igen senere.", this)
+        BookLookupException("$source svarede med fejl (${code()})", this)
     is JsonParseException ->
-        BookLookupException("Svaret fra $source kunne ikke læses.", this)
+        BookLookupException("Ugyldigt svar fra $source", this)
     is IOException ->
-        BookLookupException("Der opstod en netværksfejl. Prøv igen.", this)
+        BookLookupException("Netværksfejl", this)
     else ->
-        BookLookupException("Noget uventet gik galt under opslaget.", this)
+        BookLookupException("Opslaget mislykkedes", this)
 }
 
 private fun cleanGoogleThumbnail(url: String): String =
@@ -138,7 +138,7 @@ class BookLookupRepository(
                     .mapNotNull { it.name?.takeIf(String::isNotBlank) }
                     .joinToString(", "),
                 numberOfPages = data.numberOfPages?.takeIf { it > 0 },
-                // ?default=false giver 404 i stedet for et tomt billede, så skærmen kan vise sit eget pladsholderkort
+
                 coverUrl = realCover ?: "https://covers.openlibrary.org/b/isbn/$cleanIsbn-L.jpg?default=false"
             ),
             hasRealCover = realCover != null

@@ -88,7 +88,7 @@ class LibraryViewModel(
     fun lookupIsbn() {
         val isbn = _addBookState.value.isbn
         if (isbn.isBlank()) {
-            _addBookState.update { it.copy(lookupError = "Skriv et ISBN, før du henter bogen.") }
+            _addBookState.update { it.copy(lookupError = "Skriv et ISBN") }
             return
         }
         lookupJob?.cancel()
@@ -100,7 +100,7 @@ class LibraryViewModel(
                     _addBookState.update {
                         it.copy(
                             isLookingUp = false,
-                            lookupError = "Vi kunne ikke finde en bog med det ISBN. Du kan udfylde felterne selv."
+                            lookupError = "Bogen blev ikke fundet"
                         )
                     }
                 } else {
@@ -122,7 +122,7 @@ class LibraryViewModel(
             } catch (e: BookLookupException) {
                 _addBookState.update { it.copy(isLookingUp = false, lookupError = e.message) }
             } catch (e: Exception) {
-                _addBookState.update { it.copy(isLookingUp = false, lookupError = "Noget gik galt. Prøv igen.") }
+                _addBookState.update { it.copy(isLookingUp = false, lookupError = "Noget gik galt") }
             }
         }
     }

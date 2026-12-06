@@ -45,7 +45,6 @@ fun RequestsScreen(viewModel: RequestsViewModel = viewModel()) {
     var handOverRequest by remember { mutableStateOf<BorrowRequest?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Snackbar bruges kun når noget fejler.
     LaunchedEffect(state.error) {
         state.error?.let {
             snackbarHostState.showSnackbar(it)
@@ -81,7 +80,7 @@ fun RequestsScreen(viewModel: RequestsViewModel = viewModel()) {
                             }
                         }
                     }
-                    RequestList(items, "Ingen har bedt om at låne dine bøger lige nu.")
+                    RequestList(items, "Ingen anmodninger")
                 }
                 else -> {
                     val items = state.openOutgoing.map { request ->
@@ -91,7 +90,7 @@ fun RequestsScreen(viewModel: RequestsViewModel = viewModel()) {
                     }
                     RequestList(
                         items,
-                        "Du har ikke bedt om at låne nogen bøger lige nu.\nSøg i dine venners bøger under Venner."
+                        "Ingen anmodninger"
                     )
                 }
             }
@@ -137,8 +136,7 @@ private fun HandOverDialog(
         text = {
             Column {
                 Text(
-                    "${request.borrowerName} ønskede at låne \"${request.bookTitle}\" i " +
-                        "${monthsLabel(request.requestedMonths)}. Bekræft eller vælg en anden periode."
+                    "${request.borrowerName} ønskede ${monthsLabel(request.requestedMonths)}"
                 )
                 LoanPeriodOptions(selectedMonths = months, onSelect = { months = it })
             }

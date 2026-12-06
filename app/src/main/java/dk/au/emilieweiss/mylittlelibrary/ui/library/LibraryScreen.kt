@@ -105,9 +105,9 @@ fun LibraryScreen(
                 ) {
                     Text(
                         text = if (state.searchQuery.isBlank())
-                            "Dit bibliotek er tomt.\nTryk på + for at tilføje din første bog."
+                            "Dit bibliotek er tomt"
                         else
-                            "Ingen bøger matcher din søgning.",
+                            "Ingen resultater",
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center
                     )

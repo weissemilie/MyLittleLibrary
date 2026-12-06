@@ -48,7 +48,7 @@ class AuthViewModel(
 
     private fun validate(email: String, password: String): String? = when {
         email.isEmpty() || password.isEmpty() -> "Udfyld alle felter"
-        password.length < 6 -> "Adgangskoden skal være mindst 6 tegn"
+        password.length < 6 -> "Adgangskode: mindst 6 tegn"
         else -> null
     }
 

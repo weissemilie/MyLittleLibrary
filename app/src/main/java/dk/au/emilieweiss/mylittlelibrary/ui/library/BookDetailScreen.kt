@@ -39,6 +39,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dk.au.emilieweiss.mylittlelibrary.ui.components.BookCover
+import dk.au.emilieweiss.mylittlelibrary.ui.components.BorrowButton
+import dk.au.emilieweiss.mylittlelibrary.ui.components.LoanPeriodDialog
 import dk.au.emilieweiss.mylittlelibrary.ui.components.dueText
 import dk.au.emilieweiss.mylittlelibrary.ui.components.isOverdue
 import dk.au.emilieweiss.mylittlelibrary.ui.theme.extendedColors
@@ -51,6 +53,7 @@ fun BookDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showLoanDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state.isDeleted) {
         if (state.isDeleted) onBackClick()
@@ -72,7 +75,7 @@ fun BookDetailScreen(
                     }
                 },
                 actions = {
-                    if (state.book != null) {
+                    if (state.book != null && state.isOwner) {
                         IconButton(onClick = { showDeleteDialog = true }) {
                             Icon(Icons.Default.Delete, contentDescription = "Slet bog")
                         }
@@ -129,26 +132,41 @@ fun BookDetailScreen(
                     DetailRow("Forlag", book.publisher.ifBlank { "Ikke angivet" })
                     DetailRow("Antal sider", book.numberOfPages?.toString() ?: "Ikke angivet")
                     DetailRow("Beskrivelse", book.description.ifBlank { "Ingen beskrivelse" })
-                    DetailRow(
-                        "Status",
-                        when {
-                            book.lentTo != null ->
-                                "Udlånt til ${book.lentToName?.takeIf { it.isNotBlank() } ?: "en ven"}"
-                            book.reservedFor != null ->
-                                "Reserveret til ${book.reservedForName?.takeIf { it.isNotBlank() } ?: "en ven"}"
-                            else -> "Hjemme"
+                    if (state.isOwner) {
+                        DetailRow(
+                            "Status",
+                            when {
+                                book.lentTo != null ->
+                                    "Udlånt til ${book.lentToName?.takeIf { it.isNotBlank() } ?: "en ven"}"
+                                book.reservedFor != null ->
+                                    "Reserveret til ${book.reservedForName?.takeIf { it.isNotBlank() } ?: "en ven"}"
+                                else -> "Hjemme"
+                            }
+                        )
+                        if (book.lentTo != null) {
+                            book.lentDueDate?.let { due ->
+                                Text(
+                                    dueText(due),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (isOverdue(due)) MaterialTheme.colorScheme.error
+                                    else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Button(onClick = viewModel::markReturned) { Text("Modtaget tilbage") }
                         }
-                    )
-                    if (book.lentTo != null) {
-                        book.lentDueDate?.let { due ->
-                            Text(
-                                dueText(due),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = if (isOverdue(due)) MaterialTheme.colorScheme.error
-                                else MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        Button(onClick = viewModel::markReturned) { Text("Modtaget tilbage") }
+                    } else {
+                        DetailRow(
+                            "Status",
+                            when {
+                                book.lentTo != null -> "Udlånt"
+                                book.reservedFor != null -> "Reserveret"
+                                else -> "Ledig"
+                            }
+                        )
+                        BorrowButton(
+                            disabledReason = state.loanBlockedReason,
+                            onClick = { showLoanDialog = true }
+                        )
                     }
                     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -156,11 +174,22 @@ fun BookDetailScreen(
         }
     }
 
+    if (showLoanDialog) {
+        LoanPeriodDialog(
+            bookTitle = state.book?.title.orEmpty(),
+            onConfirm = { months ->
+                viewModel.requestLoan(months)
+                showLoanDialog = false
+            },
+            onDismiss = { showLoanDialog = false }
+        )
+    }
+
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = { Text("Slet bog") },
-            text = { Text("Er du sikker på, at du vil slette \"${state.book?.title.orEmpty()}\"?") },
+            text = { Text("Slet \"${state.book?.title.orEmpty()}\"?") },
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteDialog = false

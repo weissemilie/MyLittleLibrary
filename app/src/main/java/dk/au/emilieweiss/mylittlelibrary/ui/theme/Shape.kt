@@ -5,9 +5,9 @@ import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 val Shapes = Shapes(
-    extraSmall = RoundedCornerShape(percent = 50), // tekstfelter
-    small = RoundedCornerShape(percent = 50),      // chips og knapper
-    medium = RoundedCornerShape(20.dp),            // kort
+    extraSmall = RoundedCornerShape(percent = 50),
+    small = RoundedCornerShape(percent = 50),
+    medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp)         // dialoger
+    extraLarge = RoundedCornerShape(28.dp)
 )

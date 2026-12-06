@@ -10,7 +10,6 @@ import dk.au.emilieweiss.mylittlelibrary.R
 
 val YoungSerif = FontFamily(Font(R.font.young_serif_regular, FontWeight.Normal))
 
-// DM Sans er en variabel skrifttype, så vægtene sættes via variationSettings.
 @OptIn(ExperimentalTextApi::class)
 val DmSans = FontFamily(
     listOf(

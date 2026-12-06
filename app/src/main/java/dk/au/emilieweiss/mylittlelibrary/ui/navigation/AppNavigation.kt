@@ -1,5 +1,6 @@
 package dk.au.emilieweiss.mylittlelibrary.ui.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import com.google.firebase.auth.FirebaseAuth
 import androidx.compose.material3.Scaffold
@@ -37,16 +38,14 @@ fun AppNavigation() {
         if (authViewModel.uiState.value.isLoggedIn) Screen.Library.route else Screen.Login.route
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = tabFor(currentRoute) != null
+    val showBottomBar = tabFor(backStackEntry) != null
 
-    // Én fælles lytter til anmodninger, så badgen, Anmodninger og Lån deler data. Nøglen sikrer ny
-    // instans (og nye lyttere) hvis en anden bruger logger ind.
     val uid = if (authState.isLoggedIn) FirebaseAuth.getInstance().currentUser?.uid else null
     val requestsViewModel: RequestsViewModel? = uid?.let { viewModel(key = "requests_$it") }
     val pendingRequestCount = requestsViewModel?.uiState?.collectAsState()?.value?.pendingIncomingCount ?: 0
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = { if (showBottomBar) BottomBar(navController, pendingRequestCount) }
     ) { innerPadding ->
         NavHost(
@@ -82,7 +81,10 @@ fun AppNavigation() {
             }
             composable(Screen.Library.route) {
                 LibraryScreen(
-                    onBookClick = { id -> navController.navigate(Screen.BookDetail.createRoute(id)) },
+                    onBookClick = { id ->
+                        val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+                        navController.navigate(Screen.BookDetail.createRoute(uid, id))
+                    },
                     onSignOutClick = {
                         authViewModel.signOut()
                         navController.navigate(Screen.Login.route) {
@@ -93,7 +95,10 @@ fun AppNavigation() {
             }
             composable(
                 route = Screen.BookDetail.route,
-                arguments = listOf(navArgument("bookId") { type = NavType.StringType })
+                arguments = listOf(
+                    navArgument("ownerId") { type = NavType.StringType },
+                    navArgument("bookId") { type = NavType.StringType }
+                )
             ) {
                 BookDetailScreen(
                     onBackClick = { navController.popBackStack() }
@@ -109,11 +114,22 @@ fun AppNavigation() {
             composable(
                 route = Screen.FriendLibrary.route,
                 arguments = listOf(navArgument("friendId") { type = NavType.StringType })
-            ) {
-                FriendLibraryScreen(onBackClick = { navController.popBackStack() })
+            ) { entry ->
+                val friendId = entry.arguments?.getString("friendId").orEmpty()
+                FriendLibraryScreen(
+                    onBackClick = { navController.popBackStack() },
+                    onBookClick = { bookId ->
+                        navController.navigate(Screen.BookDetail.createRoute(friendId, bookId))
+                    }
+                )
             }
             composable(Screen.FriendSearch.route) {
-                FriendSearchScreen(onBackClick = { navController.popBackStack() })
+                FriendSearchScreen(
+                    onBackClick = { navController.popBackStack() },
+                    onBookClick = { ownerId, bookId ->
+                        navController.navigate(Screen.BookDetail.createRoute(ownerId, bookId))
+                    }
+                )
             }
             composable(Screen.Requests.route) {
                 requestsViewModel?.let { RequestsScreen(viewModel = it) }

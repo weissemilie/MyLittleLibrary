@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** "Spørg om lån". Er [disabledReason] sat, er knappen deaktiveret og årsagen vises under den. */
 @Composable
 fun BorrowButton(
     disabledReason: String?,

@@ -143,7 +143,7 @@ fun ScanScreen(viewModel: ScanViewModel = viewModel()) {
                 }
             }
             Text(
-                "Ret kameraet mod stregkoden bag på bogen",
+                "Scan stregkoden på bogen",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.background,
                 textAlign = TextAlign.Center,
@@ -180,7 +180,7 @@ private fun CameraPreview(viewModel: ScanViewModel, lifecycleOwner: LifecycleOwn
     val context = LocalContext.current
     val previewView = remember {
         PreviewView(context).apply {
-            // COMPATIBLE bruger TextureView, så de afrundede hjørner virker
+
             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
             scaleType = PreviewView.ScaleType.FILL_CENTER
         }
@@ -230,7 +230,7 @@ private fun CameraPreview(viewModel: ScanViewModel, lifecycleOwner: LifecycleOwn
         contentAlignment = Alignment.Center
     ) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
-        // Scanningsramme
+
         Box(
             modifier = Modifier
                 .fillMaxWidth(0.8f)
@@ -248,23 +248,16 @@ private fun PermissionRationale(askedBefore: Boolean, onAskAgain: () -> Unit, on
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            "Vi har brug for dit kamera",
+            "Kameraadgang mangler",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.background,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
-        Text(
-            "Kameraet bruges kun til at læse stregkoden på bøger, så de kan slås op og lægges i dit bibliotek. " +
-                "Du kan også skrive ISBN i hånden.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.background,
-            textAlign = TextAlign.Center
-        )
         Spacer(Modifier.height(16.dp))
         Button(onClick = onAskAgain) { Text("Spørg igen") }
         if (askedBefore) {
-            // Efter to afslag viser Android ikke dialogen mere, så giv også vej til indstillingerne
+
             OutlinedButton(onClick = onOpenSettings, modifier = Modifier.padding(top = 8.dp)) {
                 Text("Åbn indstillinger", color = MaterialTheme.colorScheme.background)
             }
@@ -303,7 +296,7 @@ private fun ResultCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
-                    Text("Slår ISBN ${state.isbn} op…")
+                    Text("Slår op…")
                 }
                 is ScanUiState.Found -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -323,11 +316,7 @@ private fun ResultCard(
                     )
                 }
                 is ScanUiState.NotFound -> {
-                    Text("Vi kunne ikke finde ISBN ${state.isbn}", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Udfyld titel og forfatter selv, så gemmer vi bogen i dit bibliotek.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    Text("Bogen blev ikke fundet", style = MaterialTheme.typography.titleMedium)
                     OutlinedTextField(
                         value = state.title,
                         onValueChange = onTitleChange,
@@ -350,12 +339,12 @@ private fun ResultCard(
                     )
                 }
                 is ScanUiState.AlreadyInLibrary -> {
-                    Text("Den er allerede i dit bibliotek", style = MaterialTheme.typography.titleMedium)
-                    Text("\"${state.book.title}\" ligger allerede blandt dine bøger.")
+                    Text("Allerede i dit bibliotek", style = MaterialTheme.typography.titleMedium)
+                    Text("\"${state.book.title}\"")
                     Button(onClick = onScanAgain, modifier = Modifier.fillMaxWidth()) { Text("Scan igen") }
                 }
                 is ScanUiState.Saved -> Text(
-                    "✓ \"${state.title}\" er gemt i dit bibliotek",
+                    "✓ \"${state.title}\" er gemt",
                     style = MaterialTheme.typography.titleMedium
                 )
                 is ScanUiState.Error -> {

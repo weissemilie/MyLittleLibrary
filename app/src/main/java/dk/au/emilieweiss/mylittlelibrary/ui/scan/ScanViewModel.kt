@@ -56,7 +56,7 @@ class ScanViewModel(
             job?.cancel()
             _uiState.value = ScanUiState.Error(
                 input.trim(),
-                "Det ISBN ser ikke rigtigt ud. Et ISBN har 10 eller 13 cifre."
+                "Ugyldigt ISBN"
             )
             return
         }
@@ -102,13 +102,13 @@ class ScanViewModel(
             try {
                 bookRepository.addBook(book)
                 _uiState.value = ScanUiState.Saved(book.title)
-                // Kort bekræftelse, derefter kan scanningen fortsætte
+
                 delay(2000)
                 _uiState.update { if (it is ScanUiState.Saved) ScanUiState.Scanning else it }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.value = ScanUiState.Error(book.isbn, e.localizedMessage ?: "Bogen kunne ikke gemmes.")
+                _uiState.value = ScanUiState.Error(book.isbn, e.localizedMessage ?: "Bogen blev ikke gemt")
             }
         }
     }
@@ -126,9 +126,9 @@ class ScanViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: BookLookupException) {
-                _uiState.value = ScanUiState.Error(isbn, e.message ?: "Opslaget fejlede.")
+                _uiState.value = ScanUiState.Error(isbn, e.message ?: "Opslaget mislykkedes")
             } catch (e: Exception) {
-                _uiState.value = ScanUiState.Error(isbn, e.localizedMessage ?: "Noget gik galt.")
+                _uiState.value = ScanUiState.Error(isbn, e.localizedMessage ?: "Noget gik galt")
             }
         }
     }

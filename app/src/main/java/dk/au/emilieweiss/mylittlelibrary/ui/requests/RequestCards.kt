@@ -142,7 +142,6 @@ internal fun StatusChip(status: String, overdue: Boolean) {
     LabelChip(text = label, containerColor = container, contentColor = content)
 }
 
-// Små knapper, så to knapper kan stå ved siden af hinanden på kortet.
 private val CompactButtonPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
 
 @Composable

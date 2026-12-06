@@ -37,7 +37,6 @@ import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestCard
 import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestItem
 import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestsViewModel
 
-/** Udleverede lån og historik deler [RequestsViewModel] med Anmodninger */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoansScreen(viewModel: RequestsViewModel = viewModel()) {
@@ -45,7 +44,6 @@ fun LoansScreen(viewModel: RequestsViewModel = viewModel()) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Snackbar bruges kun når noget fejler.
     LaunchedEffect(state.error) {
         state.error?.let {
             snackbarHostState.showSnackbar(it)
@@ -75,12 +73,14 @@ fun LoansScreen(viewModel: RequestsViewModel = viewModel()) {
                     val borrowed = state.borrowed.map { request ->
                         RequestItem(request, "Lånt af ${request.ownerName}", outgoing = true)
                     }
-                    LazyColumn(
+                    if (lentOut.isEmpty() && borrowed.isEmpty()) {
+                        EmptyText("Ingen aktive lån")
+                    } else LazyColumn(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(CardSpacing)
                     ) {
-                        section("Jeg har lånt ud", "Du har ikke lånt nogen bøger ud.", lentOut)
-                        section("Jeg har lånt", "Du har ikke lånt nogen bøger.", borrowed)
+                        section("Jeg har lånt ud", "Ingen udlånte bøger", lentOut)
+                        section("Jeg har lånt", "Ingen lånte bøger", borrowed)
                     }
                 }
                 else -> {
@@ -90,7 +90,7 @@ fun LoansScreen(viewModel: RequestsViewModel = viewModel()) {
                         RequestItem(it.request, person, outgoing = !it.ownedByMe)
                     }
                     if (history.isEmpty()) {
-                        EmptyText("Der er ingen afsluttede lån endnu.")
+                        EmptyText("Ingen afsluttede lån")
                     } else {
                         LazyColumn(
                             contentPadding = PaddingValues(16.dp),

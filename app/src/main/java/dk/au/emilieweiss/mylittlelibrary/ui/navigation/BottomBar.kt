@@ -1,5 +1,6 @@
 package dk.au.emilieweiss.mylittlelibrary.ui.navigation
 
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
@@ -15,8 +16,13 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import com.google.firebase.auth.FirebaseAuth
 import androidx.navigation.compose.currentBackStackEntryAsState
 import dk.au.emilieweiss.mylittlelibrary.ui.theme.extendedColors
 
@@ -30,8 +36,11 @@ val bottomNavItems = listOf(
     BottomNavItem(Screen.Loans, "Lån", Icons.Default.DateRange),
 )
 
-fun tabFor(route: String?): Screen? = when (route) {
-    Screen.Library.route, Screen.BookDetail.route -> Screen.Library
+fun tabFor(entry: NavBackStackEntry?): Screen? = when (entry?.destination?.route) {
+    Screen.Library.route -> Screen.Library
+    Screen.BookDetail.route ->
+        if (entry.arguments?.getString("ownerId") == FirebaseAuth.getInstance().currentUser?.uid) Screen.Library
+        else Screen.Friends
     Screen.Scan.route -> Screen.Scan
     Screen.Friends.route, Screen.FriendSearch.route, Screen.FriendLibrary.route -> Screen.Friends
     Screen.Requests.route -> Screen.Requests
@@ -42,14 +51,13 @@ fun tabFor(route: String?): Screen? = when (route) {
 @Composable
 fun BottomBar(navController: NavHostController, pendingRequestCount: Int = 0) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
 
     NavigationBar {
         bottomNavItems.forEach { item ->
             NavigationBarItem(
-                selected = tabFor(currentRoute) == item.screen,
+                selected = tabFor(backStackEntry) == item.screen,
                 onClick = {
-                    // Tryk på en fane fører altid til fanens startskærm, også fra en underside.
+
                     navController.navigate(item.screen.route) {
                         popUpTo(Screen.Library.route)
                         launchSingleTop = true
@@ -72,9 +80,11 @@ fun BottomBar(navController: NavHostController, pendingRequestCount: Int = 0) {
                 label = {
                     Text(
                         item.label,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp),
                         maxLines = 1,
-                        softWrap = false
+                        softWrap = false,
+                        overflow = TextOverflow.Clip,
+                        modifier = Modifier.wrapContentWidth(unbounded = true)
                     )
                 }
             )

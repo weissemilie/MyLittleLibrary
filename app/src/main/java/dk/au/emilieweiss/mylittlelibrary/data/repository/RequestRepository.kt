@@ -46,7 +46,6 @@ class RequestRepository(
 
     fun getOutgoingRequests(): Flow<List<BorrowRequest>> = requestsFlow("borrowerId", currentUid())
 
-    // Kun ét where-felt, så der ikke kræves sammensatte indeks. Sorteringen sker i koden.
     private fun requestsFlow(field: String, uid: String): Flow<List<BorrowRequest>> = callbackFlow {
         val registration = requests.whereEqualTo(field, uid)
             .addSnapshotListener { snapshot, error ->
@@ -56,7 +55,7 @@ class RequestRepository(
                 }
                 trySend(
                     snapshot?.documents.orEmpty()
-                        // Gamle eller ufuldstændige dokumenter, der ikke kan læses, springes over.
+
                         .mapNotNull { doc ->
                             try {
                                 doc.toObject(BorrowRequest::class.java, ServerTimestampBehavior.ESTIMATE)
@@ -71,15 +70,14 @@ class RequestRepository(
         awaitClose { registration.remove() }
     }
 
-    /** Låneren opretter en anmodning på [book], som tilhører [owner]. */
     suspend fun sendRequest(book: Book, owner: User, months: Int) {
         val myUid = currentUid()
-        if (owner.uid == myUid) throw RequestException("Du kan ikke låne din egen bog.")
+        if (owner.uid == myUid) throw RequestException("Det er din egen bog")
 
         val fresh = bookRef(owner.uid, book.id).get().await()
-        if (!fresh.exists()) throw RequestException("Bogen findes ikke længere.")
-        if (fresh.getString("lentTo") != null) throw RequestException("Bogen er desværre udlånt lige nu.")
-        if (fresh.getString("reservedFor") != null) throw RequestException("Bogen er desværre reserveret lige nu.")
+        if (!fresh.exists()) throw RequestException("Bogen findes ikke længere")
+        if (fresh.getString("lentTo") != null) throw RequestException("Bogen er udlånt")
+        if (fresh.getString("reservedFor") != null) throw RequestException("Bogen er reserveret")
 
         val mine = requests.whereEqualTo("borrowerId", myUid).get().await()
         val alreadyPending = mine.documents.any {
@@ -87,7 +85,7 @@ class RequestRepository(
                 it.getString("ownerId") == owner.uid &&
                 it.getString("status") == RequestStatus.PENDING
         }
-        if (alreadyPending) throw RequestException("Du har allerede en ventende anmodning på denne bog.")
+        if (alreadyPending) throw RequestException("Allerede anmodet")
 
         requests.add(
             BorrowRequest(
@@ -104,15 +102,14 @@ class RequestRepository(
         ).await()
     }
 
-    /** Ejeren godkender: bogen reserveres, men er endnu ikke udlånt. */
     suspend fun acceptRequest(request: BorrowRequest) {
         requireOwner(request)
-        requireStatus(request, RequestStatus.PENDING, "Anmodningen er allerede behandlet.")
+        requireStatus(request, RequestStatus.PENDING, "Allerede behandlet")
         val book = bookRef(request.ownerId, request.bookId)
         val snapshot = book.get().await()
-        if (!snapshot.exists()) throw RequestException("Bogen findes ikke længere.")
-        if (snapshot.getString("lentTo") != null) throw RequestException("Bogen er allerede udlånt.")
-        if (snapshot.getString("reservedFor") != null) throw RequestException("Bogen er allerede reserveret.")
+        if (!snapshot.exists()) throw RequestException("Bogen findes ikke længere")
+        if (snapshot.getString("lentTo") != null) throw RequestException("Bogen er udlånt")
+        if (snapshot.getString("reservedFor") != null) throw RequestException("Bogen er reserveret")
 
         firestore.batch()
             .update(requests.document(request.id), "status", RequestStatus.ACCEPTED)
@@ -122,20 +119,19 @@ class RequestRepository(
 
     suspend fun declineRequest(request: BorrowRequest) {
         requireOwner(request)
-        requireStatus(request, RequestStatus.PENDING, "Anmodningen er allerede behandlet.")
+        requireStatus(request, RequestStatus.PENDING, "Allerede behandlet")
         requests.document(request.id).update("status", RequestStatus.DECLINED).await()
     }
 
-    /** Ejeren udleverer bogen med den aftalte periode. */
     suspend fun handOver(request: BorrowRequest, months: Int) {
         requireOwner(request)
-        requireStatus(request, RequestStatus.ACCEPTED, "Kun godkendte anmodninger kan udleveres.")
+        requireStatus(request, RequestStatus.ACCEPTED, "Anmodningen er ikke godkendt")
         val book = bookRef(request.ownerId, request.bookId)
         val snapshot = book.get().await()
-        if (!snapshot.exists()) throw RequestException("Bogen findes ikke længere.")
-        // Gamle testdata kan have bogen udlånt til samme låner allerede.
+        if (!snapshot.exists()) throw RequestException("Bogen findes ikke længere")
+
         val lentTo = snapshot.getString("lentTo")
-        if (lentTo != null && lentTo != request.borrowerId) throw RequestException("Bogen er allerede udlånt.")
+        if (lentTo != null && lentTo != request.borrowerId) throw RequestException("Bogen er udlånt")
 
         val agreed = months.coerceIn(1, 2)
         val now = ZonedDateTime.now()
@@ -161,14 +157,12 @@ class RequestRepository(
             .commit().await()
     }
 
-    /** Ejeren har fået bogen tilbage. */
     suspend fun markReturned(request: BorrowRequest) {
         requireOwner(request)
-        requireStatus(request, RequestStatus.HANDED_OVER, "Bogen er ikke udleveret.")
+        requireStatus(request, RequestStatus.HANDED_OVER, "Bogen er ikke udleveret")
         commitReturned(listOf(request.id), request.ownerId, request.bookId)
     }
 
-    /** Bruges fra bogens detaljeskærm, hvor anmodningen ikke er kendt. */
     suspend fun markBookReturned(bookId: String) {
         val myUid = currentUid()
         val handedOver = requests.whereEqualTo("ownerId", myUid).get().await().documents.filter {
@@ -190,20 +184,16 @@ class RequestRepository(
         batch.commit().await()
     }
 
-    /**
-     * Låneren kan trække en ventende anmodning tilbage (den slettes). En godkendt anmodning kan
-     * annulleres af både ejer og låner, så længe bogen ikke er udleveret; bogen er så ledig igen.
-     */
     suspend fun cancelRequest(request: BorrowRequest) {
         val myUid = currentUid()
         when (request.status) {
             RequestStatus.PENDING -> {
-                if (request.borrowerId != myUid) throw RequestException("Kun låneren kan annullere anmodningen.")
+                if (request.borrowerId != myUid) throw RequestException("Kun låneren kan annullere")
                 requests.document(request.id).delete().await()
             }
             RequestStatus.ACCEPTED -> {
                 if (myUid != request.ownerId && myUid != request.borrowerId) {
-                    throw RequestException("Du kan ikke annullere denne anmodning.")
+                    throw RequestException("Du kan ikke annullere")
                 }
                 val book = bookRef(request.ownerId, request.bookId)
                 val snapshot = book.get().await()
@@ -212,8 +202,7 @@ class RequestRepository(
                 if (snapshot.exists()) {
                     val isOwner = myUid == request.ownerId
                     val reservedForBorrower = snapshot.getString("reservedFor") == request.borrowerId
-                    // Gamle testdata kan have bogen markeret som udlånt, selvom den ikke er udleveret.
-                    // Kun ejeren må skrive på bogen ud over at frigive en reservation (Firestore-regler).
+
                     val legacyLoan = isOwner && snapshot.getString("lentTo") == request.borrowerId
                     when {
                         legacyLoan -> batch.update(book, clearedLoan() + clearedReservation())
@@ -222,12 +211,12 @@ class RequestRepository(
                 }
                 batch.commit().await()
             }
-            else -> throw RequestException("Anmodningen kan ikke annulleres, efter bogen er udleveret.")
+            else -> throw RequestException("Bogen er udleveret")
         }
     }
 
     private fun requireOwner(request: BorrowRequest) {
-        if (request.ownerId != currentUid()) throw RequestException("Kun bogens ejer kan gøre det.")
+        if (request.ownerId != currentUid()) throw RequestException("Kun ejeren kan gøre det")
     }
 
     private fun requireStatus(request: BorrowRequest, status: String, message: String) {

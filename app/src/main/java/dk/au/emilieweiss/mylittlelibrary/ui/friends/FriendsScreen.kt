@@ -96,7 +96,7 @@ fun FriendsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "Du har ingen venner endnu.\nTryk på + for at tilføje en ven med deres email.",
+                        "Ingen venner endnu",
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center
                     )
@@ -131,7 +131,7 @@ fun FriendsScreen(
         AlertDialog(
             onDismissRequest = { friendToRemove = null },
             title = { Text("Fjern ven") },
-            text = { Text("Vil du fjerne ${friend.displayName} fra dine venner?") },
+            text = { Text("Fjern ${friend.displayName}?") },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.removeFriend(friend)

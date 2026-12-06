@@ -45,14 +45,14 @@ class FriendRepository(
 
     suspend fun addFriend(email: String): User {
         val myUid = currentUid()
-        if (email.isBlank()) throw FriendException("Skriv en email.")
+        if (email.isBlank()) throw FriendException("Skriv en email")
         val friend = findUserByEmail(email)
-            ?: throw FriendException("Vi kunne ikke finde en bruger med den email.")
-        if (friend.uid == myUid) throw FriendException("Du kan ikke tilføje dig selv som ven.")
+            ?: throw FriendException("Bruger ikke fundet")
+        if (friend.uid == myUid) throw FriendException("Du kan ikke tilføje dig selv")
 
         val doc = friendships.document(friendshipId(myUid, friend.uid))
         if (doc.get().await().exists()) {
-            throw FriendException("Du er allerede venner med ${friend.displayName}.")
+            throw FriendException("Allerede venner med ${friend.displayName}")
         }
 
         doc.set(

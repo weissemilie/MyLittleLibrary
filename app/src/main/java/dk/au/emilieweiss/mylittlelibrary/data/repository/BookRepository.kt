@@ -15,6 +15,9 @@ class BookRepository(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
+    val currentUserId: String?
+        get() = auth.currentUser?.uid
+
     private fun booksCollection(uid: String? = null): CollectionReference {
         val uid = uid ?: auth.currentUser?.uid ?: error("Ingen bruger er logget ind")
         return firestore.collection("users").document(uid).collection("books")
@@ -37,8 +40,8 @@ class BookRepository(
         awaitClose { registration.remove() }
     }
 
-    fun getBook(bookId: String): Flow<Book?> = callbackFlow {
-        val registration = booksCollection().document(bookId)
+    fun getBook(bookId: String, uid: String? = null): Flow<Book?> = callbackFlow {
+        val registration = booksCollection(uid).document(bookId)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     close(error)

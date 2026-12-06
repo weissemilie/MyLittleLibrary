@@ -52,7 +52,7 @@ class FriendsViewModel(
             } catch (e: FriendException) {
                 _uiState.update { it.copy(isAdding = false, error = e.message) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isAdding = false, error = "Noget gik galt. Prøv igen.") }
+                _uiState.update { it.copy(isAdding = false, error = "Noget gik galt") }
             }
         }
     }
@@ -64,7 +64,7 @@ class FriendsViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = "Vennen kunne ikke fjernes. Prøv igen.") }
+                _uiState.update { it.copy(error = "Kunne ikke fjerne ven") }
             }
         }
     }

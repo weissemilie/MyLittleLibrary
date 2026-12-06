@@ -12,7 +12,7 @@ sealed class Screen(val route: String) {
     data object FriendLibrary : Screen("friend_library/{friendId}") {
         fun createRoute(friendId: String) = "friend_library/$friendId"
     }
-    data object BookDetail : Screen("book_detail/{bookId}") {
-        fun createRoute(bookId: String) = "book_detail/$bookId"
+    data object BookDetail : Screen("book_detail/{ownerId}/{bookId}") {
+        fun createRoute(ownerId: String, bookId: String) = "book_detail/$ownerId/$bookId"
     }
 }

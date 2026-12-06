@@ -18,10 +18,6 @@ import coil.compose.AsyncImage
 import dk.au.emilieweiss.mylittlelibrary.data.model.Book
 import dk.au.emilieweiss.mylittlelibrary.ui.theme.extendedColors
 
-/**
- * Bogens forside i forholdet 2:3. Pladsholderkortet i en af temaets farver ligger bagved,
- * så det vises hvis bogen ikke har en forside, eller hvis forsiden ikke kan hentes.
- */
 @Composable
 fun BookCover(book: Book, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme

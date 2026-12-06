@@ -51,6 +51,7 @@ import dk.au.emilieweiss.mylittlelibrary.ui.theme.extendedColors
 @Composable
 fun FriendSearchScreen(
     onBackClick: () -> Unit,
+    onBookClick: (ownerId: String, bookId: String) -> Unit,
     viewModel: FriendSearchViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -92,18 +93,21 @@ fun FriendSearchScreen(
                     CircularProgressIndicator()
                 }
                 !state.hasFriends -> CenteredText(
-                    "Du har ingen venner endnu.\nTilføj en ven under Venner for at søge i deres bøger."
+                    "Ingen venner endnu"
                 )
                 state.results.isEmpty() -> CenteredText(
-                    if (state.searchQuery.isBlank()) "Dine venner har ikke tilføjet nogen bøger endnu."
-                    else "Ingen bøger matcher din søgning."
+                    if (state.searchQuery.isBlank()) "Ingen bøger endnu"
+                    else "Ingen resultater"
                 )
                 else -> LazyColumn(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(state.results, key = { "${it.friend.uid}/${it.book.id}" }) { result ->
-                        ResultCard(result, onRequestClick = { requestKey = "${result.friend.uid}/${result.book.id}" })
+                        ResultCard(
+                            result,
+                            onClick = { onBookClick(result.friend.uid, result.book.id) },
+                            onRequestClick = { requestKey = "${result.friend.uid}/${result.book.id}" })
                     }
                 }
             }
@@ -130,8 +134,9 @@ private fun CenteredText(text: String) {
 }
 
 @Composable
-private fun ResultCard(result: FriendBookResult, onRequestClick: () -> Unit) {
+private fun ResultCard(result: FriendBookResult, onClick: () -> Unit, onRequestClick: () -> Unit) {
     Card(
+        onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         modifier = Modifier.fillMaxWidth()
     ) {
