@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dk.au.emilieweiss.mylittlelibrary.ui.components.AccountActions
 import dk.au.emilieweiss.mylittlelibrary.ui.components.BookCover
 import dk.au.emilieweiss.mylittlelibrary.ui.components.BorrowButton
 import dk.au.emilieweiss.mylittlelibrary.ui.components.LoanPeriodDialog
@@ -80,6 +81,7 @@ fun BookDetailScreen(
                             Icon(Icons.Default.Delete, contentDescription = "Slet bog")
                         }
                     }
+                    AccountActions()
                 }
             )
         }

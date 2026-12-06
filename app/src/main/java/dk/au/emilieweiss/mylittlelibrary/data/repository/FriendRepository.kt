@@ -64,9 +64,19 @@ class FriendRepository(
         return friend
     }
 
+    fun getFriendCount(): Flow<Int> = friendUidsFlow().map { it.size }
+
     fun getFriends(): Flow<List<User>> {
+        return friendUidsFlow().map { uids ->
+            coroutineScope {
+                uids.map { uid -> async { getUser(uid) } }.awaitAll()
+            }.filterNotNull().sortedBy { it.displayName.lowercase() }
+        }
+    }
+
+    private fun friendUidsFlow(): Flow<List<String>> {
         val myUid = currentUid()
-        val friendUids: Flow<List<String>> = callbackFlow {
+        return callbackFlow {
             val registration = friendships.whereArrayContains("users", myUid)
                 .addSnapshotListener { snapshot, error ->
                     if (error != null) {
@@ -82,11 +92,6 @@ class FriendRepository(
                     )
                 }
             awaitClose { registration.remove() }
-        }
-        return friendUids.map { uids ->
-            coroutineScope {
-                uids.map { uid -> async { getUser(uid) } }.awaitAll()
-            }.filterNotNull().sortedBy { it.displayName.lowercase() }
         }
     }
 

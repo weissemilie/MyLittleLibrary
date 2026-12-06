@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dk.au.emilieweiss.mylittlelibrary.ui.components.AccountActions
 import dk.au.emilieweiss.mylittlelibrary.data.model.BorrowRequest
 import dk.au.emilieweiss.mylittlelibrary.data.model.RequestStatus
 import dk.au.emilieweiss.mylittlelibrary.ui.components.LoanPeriodOptions
@@ -53,7 +54,7 @@ fun RequestsScreen(viewModel: RequestsViewModel = viewModel()) {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Anmodninger") }) },
+        topBar = { TopAppBar(title = { Text("Anmodninger") }, actions = { AccountActions() }) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import com.google.firebase.auth.FirebaseAuth
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -17,6 +18,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dk.au.emilieweiss.mylittlelibrary.ui.auth.AuthViewModel
+import dk.au.emilieweiss.mylittlelibrary.ui.components.AccountNavigation
+import dk.au.emilieweiss.mylittlelibrary.ui.components.LocalAccountNavigation
 import dk.au.emilieweiss.mylittlelibrary.ui.auth.LoginScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.auth.RegisterScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.friends.FriendLibraryScreen
@@ -25,6 +28,7 @@ import dk.au.emilieweiss.mylittlelibrary.ui.friends.FriendsScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.library.BookDetailScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.library.LibraryScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.loans.LoansScreen
+import dk.au.emilieweiss.mylittlelibrary.ui.profile.ProfileScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestsScreen
 import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestsViewModel
 import dk.au.emilieweiss.mylittlelibrary.ui.scan.ScanScreen
@@ -44,6 +48,21 @@ fun AppNavigation() {
     val requestsViewModel: RequestsViewModel? = uid?.let { viewModel(key = "requests_$it") }
     val pendingRequestCount = requestsViewModel?.uiState?.collectAsState()?.value?.pendingIncomingCount ?: 0
 
+    val accountNavigation = remember(navController) {
+        AccountNavigation(
+            onProfileClick = {
+                navController.navigate(Screen.Profile.route) { launchSingleTop = true }
+            },
+            onSignOutClick = {
+                authViewModel.signOut()
+                navController.navigate(Screen.Login.route) {
+                    popUpTo(navController.graph.id) { inclusive = true }
+                }
+            }
+        )
+    }
+
+    CompositionLocalProvider(LocalAccountNavigation provides accountNavigation) {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = { if (showBottomBar) BottomBar(navController, pendingRequestCount) }
@@ -84,12 +103,6 @@ fun AppNavigation() {
                     onBookClick = { id ->
                         val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
                         navController.navigate(Screen.BookDetail.createRoute(uid, id))
-                    },
-                    onSignOutClick = {
-                        authViewModel.signOut()
-                        navController.navigate(Screen.Login.route) {
-                            popUpTo(navController.graph.id) { inclusive = true }
-                        }
                     }
                 )
             }
@@ -103,6 +116,9 @@ fun AppNavigation() {
                 BookDetailScreen(
                     onBackClick = { navController.popBackStack() }
                 )
+            }
+            composable(Screen.Profile.route) {
+                ProfileScreen(onBackClick = { navController.popBackStack() })
             }
             composable(Screen.Scan.route) { ScanScreen() }
             composable(Screen.Friends.route) {
@@ -138,5 +154,6 @@ fun AppNavigation() {
                 requestsViewModel?.let { LoansScreen(viewModel = it) }
             }
         }
+    }
     }
 }

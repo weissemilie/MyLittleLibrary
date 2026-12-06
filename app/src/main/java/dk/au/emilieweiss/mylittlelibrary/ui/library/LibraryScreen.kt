@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -47,13 +48,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import dk.au.emilieweiss.mylittlelibrary.ui.components.AccountActions
 import dk.au.emilieweiss.mylittlelibrary.ui.components.BookCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
     onBookClick: (String) -> Unit,
-    onSignOutClick: () -> Unit,
     viewModel: LibraryViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -63,11 +64,7 @@ fun LibraryScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Mit bibliotek") },
-                actions = {
-                    IconButton(onClick = onSignOutClick) {
-                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Log ud")
-                    }
-                }
+                actions = { AccountActions() }
             )
         },
         floatingActionButton = {
@@ -86,7 +83,7 @@ fun LibraryScreen(
                 placeholder = { Text("Søg efter titel eller forfatter") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
             )
             state.error?.let {
                 Text(

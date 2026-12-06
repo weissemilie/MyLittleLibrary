@@ -37,7 +37,7 @@ val bottomNavItems = listOf(
 )
 
 fun tabFor(entry: NavBackStackEntry?): Screen? = when (entry?.destination?.route) {
-    Screen.Library.route -> Screen.Library
+    Screen.Library.route, Screen.Profile.route -> Screen.Library
     Screen.BookDetail.route ->
         if (entry.arguments?.getString("ownerId") == FirebaseAuth.getInstance().currentUser?.uid) Screen.Library
         else Screen.Friends

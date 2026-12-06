@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dk.au.emilieweiss.mylittlelibrary.ui.components.AccountActions
 import dk.au.emilieweiss.mylittlelibrary.ui.components.BookCover
 import dk.au.emilieweiss.mylittlelibrary.ui.components.BorrowButton
 import dk.au.emilieweiss.mylittlelibrary.ui.components.LabelChip
@@ -74,7 +75,8 @@ fun FriendSearchScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Tilbage")
                     }
-                }
+                },
+                actions = { AccountActions() }
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -86,7 +88,7 @@ fun FriendSearchScreen(
                 placeholder = { Text("Søg efter titel eller forfatter") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
             )
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

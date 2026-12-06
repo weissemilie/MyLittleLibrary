@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dk.au.emilieweiss.mylittlelibrary.ui.components.AccountActions
 import dk.au.emilieweiss.mylittlelibrary.ui.components.BookCard
 import dk.au.emilieweiss.mylittlelibrary.ui.theme.extendedColors
 
@@ -46,13 +47,15 @@ fun FriendLibraryScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.extendedColors.pink,
                     titleContentColor = MaterialTheme.extendedColors.onPink,
-                    navigationIconContentColor = MaterialTheme.extendedColors.onPink
+                    navigationIconContentColor = MaterialTheme.extendedColors.onPink,
+                    actionIconContentColor = MaterialTheme.extendedColors.onPink
                 ),
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Tilbage")
                     }
-                }
+                },
+                actions = { AccountActions() }
             )
         }
     ) { innerPadding ->

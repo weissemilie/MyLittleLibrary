@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dk.au.emilieweiss.mylittlelibrary.ui.components.AccountActions
 import dk.au.emilieweiss.mylittlelibrary.data.model.User
 import dk.au.emilieweiss.mylittlelibrary.ui.theme.extendedColors
 
@@ -61,7 +62,7 @@ fun FriendsScreen(
     var friendToRemove by remember { mutableStateOf<User?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Venner") }) },
+        topBar = { TopAppBar(title = { Text("Venner") }, actions = { AccountActions() }) },
         floatingActionButton = {
             FloatingActionButton(onClick = {
                 viewModel.clearError()
@@ -74,7 +75,7 @@ fun FriendsScreen(
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             OutlinedButton(
                 onClick = onSearchClick,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
             ) { Text("Søg i venners bøger") }
 
             if (!showAddDialog) {
