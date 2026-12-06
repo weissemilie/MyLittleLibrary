@@ -38,7 +38,6 @@ import dk.au.emilieweiss.mylittlelibrary.ui.components.isOverdue
 import dk.au.emilieweiss.mylittlelibrary.ui.components.monthsLabel
 import dk.au.emilieweiss.mylittlelibrary.ui.theme.extendedColors
 
-/** Et kort i en liste. [actions] er null når kortet ikke har knapper. */
 internal class RequestItem(
     val request: BorrowRequest,
     val otherPerson: String,
@@ -57,7 +56,6 @@ internal fun EmptyText(text: String) {
     }
 }
 
-/** Kompakt kort: forside, titel, navn + statuschip på én linje, lille tekst og knapper på én linje. */
 @Composable
 internal fun RequestCard(item: RequestItem) {
     val request = item.request
@@ -119,7 +117,6 @@ internal fun RequestCard(item: RequestItem) {
     }
 }
 
-/** Lille tekst under navnet: ønsket periode og datoer. */
 private fun BorrowRequest.smallText(): String = buildList {
     if (status == RequestStatus.PENDING || status == RequestStatus.ACCEPTED) {
         add("Ønsket periode: ${monthsLabel(requestedMonths)}")

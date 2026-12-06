@@ -37,7 +37,7 @@ import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestCard
 import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestItem
 import dk.au.emilieweiss.mylittlelibrary.ui.requests.RequestsViewModel
 
-/** Udleverede lån og historik. Deler [RequestsViewModel] med Anmodninger, så der kun er én lytter. */
+/** Udleverede lån og historik deler [RequestsViewModel] med Anmodninger */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoansScreen(viewModel: RequestsViewModel = viewModel()) {

@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface ScanUiState {
-    /** Kameraet scanner. Alle andre tilstande betyder, at scanningen er på pause. */
     data object Scanning : ScanUiState
     data class LookingUp(val isbn: String) : ScanUiState
     data class Found(val book: Book, val isSaving: Boolean = false) : ScanUiState
@@ -45,14 +44,12 @@ class ScanViewModel(
     val isScanning: Boolean
         get() = _uiState.value is ScanUiState.Scanning
 
-    /** Kaldes fra kameraets analyzer. Kun den første kode, mens vi scanner, bliver slået op. */
     fun onBarcodeDetected(isbn: String) {
         if (_uiState.compareAndSet(ScanUiState.Scanning, ScanUiState.LookingUp(isbn))) {
             lookup(isbn)
         }
     }
 
-    /** Manuel indtastning bruger samme flow som scanning. */
     fun onManualIsbn(input: String) {
         val isbn = clean(input)
         if (!Regex("""\d{13}|\d{9}[\dX]""").matches(isbn)) {

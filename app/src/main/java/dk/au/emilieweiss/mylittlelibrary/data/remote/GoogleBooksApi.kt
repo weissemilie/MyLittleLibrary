@@ -4,7 +4,6 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 interface GoogleBooksApi {
-    /** [query] er f.eks. "isbn:9788702173253". Et ukendt ISBN giver et svar uden "items". */
     @GET("books/v1/volumes")
     suspend fun searchVolumes(
         @Query("q") query: String,

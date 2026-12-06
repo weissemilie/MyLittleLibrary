@@ -23,14 +23,12 @@ private const val TAG = "BookLookupRepository"
 
 private val sentenceEnd = Regex("""[.!?…]+(?=\s|$)""")
 
-/** Første sætning af en tekst, eller hele teksten hvis der ikke er et sætningsslut. */
 private fun firstSentence(text: String): String {
     val clean = text.trim().replace(Regex("\\s+"), " ")
     val end = sentenceEnd.find(clean)?.range?.last
     return (if (end != null) clean.substring(0, end + 1) else clean).take(300)
 }
 
-/** Oversætter en exception til en forståelig fejl. Kun rigtige netværksfejl får forbindelsesbeskeden. */
 private fun Exception.toLookupException(source: String): BookLookupException = when (this) {
     is SocketTimeoutException ->
         BookLookupException("$source svarer for langsomt. Prøv igen om lidt.", this)
@@ -48,11 +46,9 @@ private fun Exception.toLookupException(source: String): BookLookupException = w
         BookLookupException("Noget uventet gik galt under opslaget.", this)
 }
 
-/** Google Books leverer http-links og en "curl"-effekt på siden af forsiden. */
 private fun cleanGoogleThumbnail(url: String): String =
     url.trim().replaceFirst("http://", "https://").replace("&edge=curl", "")
 
-/** [hasRealCover] er false når coverUrl kun er et gæt, som måske giver 404. */
 private class Found(val book: Book, val hasRealCover: Boolean)
 
 class BookLookupRepository(
@@ -60,10 +56,7 @@ class BookLookupRepository(
     private val googleApi: GoogleBooksApi = RetrofitClient.googleBooksApi,
     private val googleApiKey: String = BuildConfig.GOOGLE_BOOKS_API_KEY
 ) {
-    /**
-     * Prøver Open Library og derefter Google Books. Returnerer null hvis ingen af dem kender bogen.
-     * Kaster [BookLookupException] kun hvis begge kilder fejler.
-     */
+
     suspend fun lookupByIsbn(isbn: String): Book? = withContext(Dispatchers.IO) {
         val cleanIsbn = isbn.filterNot { it.isWhitespace() || it == '-' }
         if (cleanIsbn.isEmpty()) return@withContext null
@@ -79,7 +72,6 @@ class BookLookupRepository(
             null
         }
 
-        // Open Library er fyldestgørende, så Google Books er unødvendig
         if (openLibrary != null && openLibrary.hasRealCover && openLibrary.book.description.isNotBlank()) {
             Log.d(TAG, "ISBN $cleanIsbn fundet via Open Library")
             return@withContext openLibrary.book
@@ -117,7 +109,6 @@ class BookLookupRepository(
         }
     }
 
-    /** Open Library-bogen, hvor tomme felter udfyldes fra Google Books. */
     private fun merge(primary: Found, fallback: Book): Book {
         val p = primary.book
         return p.copy(

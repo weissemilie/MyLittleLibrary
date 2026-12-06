@@ -210,9 +210,15 @@ class RequestRepository(
                 val batch = firestore.batch()
                     .update(requests.document(request.id), "status", RequestStatus.CANCELLED)
                 if (snapshot.exists()) {
+                    val isOwner = myUid == request.ownerId
+                    val reservedForBorrower = snapshot.getString("reservedFor") == request.borrowerId
                     // Gamle testdata kan have bogen markeret som udlånt, selvom den ikke er udleveret.
-                    val legacyLoan = snapshot.getString("lentTo") == request.borrowerId
-                    batch.update(book, if (legacyLoan) clearedLoan() + clearedReservation() else clearedReservation())
+                    // Kun ejeren må skrive på bogen ud over at frigive en reservation (Firestore-regler).
+                    val legacyLoan = isOwner && snapshot.getString("lentTo") == request.borrowerId
+                    when {
+                        legacyLoan -> batch.update(book, clearedLoan() + clearedReservation())
+                        isOwner || reservedForBorrower -> batch.update(book, clearedReservation())
+                    }
                 }
                 batch.commit().await()
             }

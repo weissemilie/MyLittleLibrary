@@ -21,7 +21,6 @@ import kotlinx.coroutines.launch
 data class FriendLibraryUiState(
     val friendName: String = "",
     val books: List<Book> = emptyList(),
-    /** Id'er på bøger hvor man allerede har en ventende anmodning. */
     val requestedBookIds: Set<String> = emptySet(),
     val isLoading: Boolean = true,
     val error: String? = null
@@ -76,7 +75,6 @@ class FriendLibraryViewModel @JvmOverloads constructor(
         }
     }
 
-    /** Årsagen til at bogen ikke kan lånes, eller null. */
     fun disabledReason(book: Book): String? =
         borrowDisabledReason(book, book.id in _uiState.value.requestedBookIds || book.id in sendingBookIds)
 

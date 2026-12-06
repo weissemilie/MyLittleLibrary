@@ -37,7 +37,6 @@ import dk.au.emilieweiss.mylittlelibrary.data.model.RequestStatus
 import dk.au.emilieweiss.mylittlelibrary.ui.components.LoanPeriodOptions
 import dk.au.emilieweiss.mylittlelibrary.ui.components.monthsLabel
 
-/** Anmodninger der ikke er udleveret endnu: pending og accepted. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RequestsScreen(viewModel: RequestsViewModel = viewModel()) {

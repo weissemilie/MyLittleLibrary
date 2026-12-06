@@ -13,8 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-/** En afsluttet anmodning i historikken. [ownedByMe] er true hvis jeg lånte bogen ud. */
 data class HistoryEntry(val request: BorrowRequest, val ownedByMe: Boolean)
 
 data class RequestsUiState(
@@ -23,14 +21,11 @@ data class RequestsUiState(
     val isLoading: Boolean = true,
     val error: String? = null
 ) {
-    /** Bruges til badgen på Lån i bundbjælken. */
     val pendingIncomingCount: Int get() = incoming.count { it.status == RequestStatus.PENDING }
 
-    /** Anmodninger der ikke er udleveret endnu (fanen Anmodninger). */
     val openIncoming: List<BorrowRequest> get() = incoming.filter { RequestStatus.isOpenRequest(it.status) }
     val openOutgoing: List<BorrowRequest> get() = outgoing.filter { RequestStatus.isOpenRequest(it.status) }
 
-    /** Udleverede lån, med de forfaldne først (tidligste afleveringsdato øverst). */
     val lentOut: List<BorrowRequest>
         get() = incoming.filter { it.status == RequestStatus.HANDED_OVER }.sortedBy(::dueMillis)
     val borrowed: List<BorrowRequest>
@@ -67,7 +62,6 @@ class RequestsViewModel(
         }
     }
 
-    // Listerne opdateres live, så handlinger giver kun feedback når de fejler.
     fun accept(request: BorrowRequest) = act { repository.acceptRequest(request) }
 
     fun decline(request: BorrowRequest) = act { repository.declineRequest(request) }

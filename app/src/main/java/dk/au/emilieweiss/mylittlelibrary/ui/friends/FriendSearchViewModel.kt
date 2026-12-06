@@ -26,7 +26,6 @@ import kotlinx.coroutines.launch
 data class FriendBookResult(
     val book: Book,
     val friend: User,
-    /** Sat når bogen ikke kan lånes lige nu. */
     val disabledReason: String?
 )
 

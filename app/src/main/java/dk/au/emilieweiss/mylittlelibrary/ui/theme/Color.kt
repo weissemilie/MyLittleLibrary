@@ -18,10 +18,8 @@ val Pink = Color(0xFFF4B6CE)
 
 @Immutable
 data class ExtendedColors(
-    /** Himmelblå: illustrationer og toppen af detaljeskærmen. */
     val skyBlue: Color,
     val onSkyBlue: Color,
-    /** Rosa: social accent til avatarer, vennekort og statuschippen "Afventer". */
     val pink: Color,
     val onPink: Color
 )

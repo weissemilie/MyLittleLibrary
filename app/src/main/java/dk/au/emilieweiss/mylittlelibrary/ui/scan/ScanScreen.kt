@@ -89,11 +89,10 @@ fun ScanScreen(viewModel: ScanViewModel = viewModel()) {
         hasAsked = true
     }
 
-    // Spørg første gang skærmen vises
     LaunchedEffect(Unit) {
         if (!hasPermission && !hasAsked) launcher.launch(Manifest.permission.CAMERA)
     }
-    // Tjek igen når brugeren kommer tilbage fra appens indstillinger
+
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) hasPermission = context.hasCameraPermission()

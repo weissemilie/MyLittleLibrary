@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 
-/** Valg mellem 1 og 2 måneders låneperiode. */
 @Composable
 fun LoanPeriodOptions(selectedMonths: Int, onSelect: (Int) -> Unit) {
     Column(Modifier.selectableGroup()) {
@@ -38,7 +37,6 @@ fun LoanPeriodOptions(selectedMonths: Int, onSelect: (Int) -> Unit) {
     }
 }
 
-/** Låneren vælger ønsket periode, før anmodningen sendes. */
 @Composable
 fun LoanPeriodDialog(
     bookTitle: String,

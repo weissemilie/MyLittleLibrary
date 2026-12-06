@@ -30,7 +30,6 @@ val bottomNavItems = listOf(
     BottomNavItem(Screen.Loans, "Lån", Icons.Default.DateRange),
 )
 
-/** Hvilken fane en rute hører til. Undersider markerer deres fane; Login og Register har ingen. */
 fun tabFor(route: String?): Screen? = when (route) {
     Screen.Library.route, Screen.BookDetail.route -> Screen.Library
     Screen.Scan.route -> Screen.Scan

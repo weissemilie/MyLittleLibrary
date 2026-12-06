@@ -20,7 +20,6 @@ class BookRepository(
         return firestore.collection("users").document(uid).collection("books")
     }
 
-    /** Henter bøger for [uid], eller for den aktuelle bruger hvis uid udelades. */
     fun getBooks(uid: String? = null): Flow<List<Book>> = callbackFlow {
         val registration = booksCollection(uid)
             .orderBy("addedAt", Query.Direction.DESCENDING)

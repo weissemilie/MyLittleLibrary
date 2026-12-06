@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-/** Lille afrundet chip, bl.a. til vennens navn og anmodningens status. */
+
 @Composable
 fun LabelChip(
     text: String,

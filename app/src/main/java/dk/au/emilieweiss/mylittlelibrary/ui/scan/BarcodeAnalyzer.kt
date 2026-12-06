@@ -8,12 +8,6 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 
-/**
- * Finder EAN-13 stregkoder, der starter med 978 eller 979 (Bookland, altså et ISBN).
- * Brug STRATEGY_KEEP_ONLY_LATEST på ImageAnalysis, så billeder ikke hober sig op.
- *
- * [isActive] gør at billeder bare droppes, mens scanningen er sat på pause.
- */
 class BarcodeAnalyzer(
     private val isActive: () -> Boolean,
     private val onIsbnDetected: (String) -> Unit

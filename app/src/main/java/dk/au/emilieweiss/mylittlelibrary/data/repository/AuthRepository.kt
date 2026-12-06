@@ -39,7 +39,6 @@ class AuthRepository(
     }
 
     companion object {
-        /** Små bogstaver og uden mellemrum, så søgning på email er ufølsom over for store/små bogstaver. */
         fun normalizeEmail(email: String): String =
             email.filterNot { it.isWhitespace() }.lowercase()
     }

@@ -25,7 +25,6 @@ class FriendRepository(
     private val friendships get() = firestore.collection("friendships")
 
     companion object {
-        /** Venskabets dokument-id: de to uid sorteret alfabetisk og sat sammen med understreg. */
         fun friendshipId(uidA: String, uidB: String): String =
             listOf(uidA, uidB).sorted().joinToString("_")
     }
@@ -44,7 +43,6 @@ class FriendRepository(
     suspend fun getUser(uid: String): User? =
         firestore.collection("users").document(uid).get().await().toObject(User::class.java)
 
-    /** Opretter et venskab og returnerer den nye ven. Kaster [FriendException] med dansk besked ved fejl. */
     suspend fun addFriend(email: String): User {
         val myUid = currentUid()
         if (email.isBlank()) throw FriendException("Skriv en email.")

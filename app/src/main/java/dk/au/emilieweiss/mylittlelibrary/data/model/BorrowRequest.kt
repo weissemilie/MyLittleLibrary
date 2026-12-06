@@ -12,10 +12,8 @@ object RequestStatus {
     const val DECLINED = "declined"
     const val CANCELLED = "cancelled"
 
-    /** Afsluttede anmodninger, som vises under Historik. Alt andet (også ukendte værdier) er aktivt. */
     fun isFinished(status: String) = status == RETURNED || status == DECLINED || status == CANCELLED
 
-    /** Anmodninger der endnu ikke er udleveret (pending, accepted og ukendte værdier fra gamle data). */
     fun isOpenRequest(status: String) = !isFinished(status) && status != HANDED_OVER
 }
 
@@ -28,7 +26,6 @@ data class BorrowRequest(
     val ownerName: String = "",
     val borrowerId: String = "",
     val borrowerName: String = "",
-    /** En af [RequestStatus]-konstanterne. */
     val status: String = RequestStatus.PENDING,
     val requestedMonths: Int = 1,
     val agreedMonths: Int = 0,

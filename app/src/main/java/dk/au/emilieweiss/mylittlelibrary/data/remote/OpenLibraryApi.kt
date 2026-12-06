@@ -5,9 +5,6 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 interface OpenLibraryApi {
-    /**
-     * Svaret er et objekt hvor nøglen er "ISBN:{isbn}". Et ukendt ISBN giver et tomt objekt.
-     */
     @GET("api/books?format=json&jscmd=data")
     suspend fun getBooksByIsbn(@Query("bibkeys") bibkeys: String): Map<String, OpenLibraryBook>
 }
