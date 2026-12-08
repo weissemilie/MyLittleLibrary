@@ -1,0 +1,103 @@
+specification {
+  color brandOrange #E07A3A
+  color brandPink #F4B6CE
+  color brandBlue #A9D3EA
+  color brandYellow #F2C14E
+
+  element actor {
+    style {
+      shape person
+      color brandPink
+    }
+  }
+  element system {
+    style {
+      color brandOrange
+    }
+  }
+  element container {
+    style {
+      color brandOrange
+    }
+  }
+  element tool {
+    style {
+      color brandYellow
+    }
+  }
+  element external {
+    style {
+      color brandBlue
+    }
+  }
+}
+
+model {
+  user = actor 'User' {
+    description 'Book owner who lends and borrows books with friends'
+  }
+
+  mll = system 'MyLittleLibrary' {
+    description 'Android app for managing a home library'
+
+    ui = container 'Jetpack Compose UI' {
+      technology 'Compose, Navigation, CameraX, ML Kit'
+      description 'Screens, bottom bar and barcode scanner'
+    }
+    logic = container 'App logic' {
+      technology 'ViewModels, repositories, coroutines'
+      description 'Screen state, user actions and data access'
+    }
+    http = tool 'HTTP client' {
+      technology 'Retrofit, OkHttp, Gson'
+      description 'Calls the book APIs'
+    }
+  }
+
+  auth = external 'Firebase Authentication' {
+    description 'Email and password sign in'
+  }
+  firestore = external 'Cloud Firestore' {
+    description 'Users, books, friendships and borrow requests'
+  }
+  openlibrary = external 'Open Library API' {
+    description 'Book data and covers by ISBN'
+  }
+  googlebooks = external 'Google Books API' {
+    description 'Fallback book data by ISBN'
+  }
+
+  firebase = external 'Firebase' {
+    description 'Authentication and Cloud Firestore'
+  }
+  bookapis = external 'Book APIs' {
+    description 'Open Library and Google Books'
+  }
+
+  user -> mll.ui 'Scans books, adds friends, requests and lends books'
+  mll.ui -> mll.logic 'Collects state, sends events'
+  mll.logic -> mll.http 'Looks up ISBN'
+
+  mll.logic -> auth 'Signs users in and out'
+  mll.logic -> firestore 'Reads, writes and listens for updates'
+  mll.http -> openlibrary 'HTTPS'
+  mll.http -> googlebooks 'HTTPS, fallback'
+
+  mll.logic -> firebase 'Signs in, reads, writes and listens for updates'
+  mll.http -> bookapis 'HTTPS'
+}
+
+views {
+  view context {
+    title 'C1 System context'
+    include user, mll, auth, firestore, openlibrary, googlebooks
+    autoLayout TopBottom
+  }
+
+  view containers of mll {
+    title 'C2 Container'
+    include *, user, firebase, bookapis
+    exclude auth, firestore, openlibrary, googlebooks
+    autoLayout TopBottom
+  }
+}

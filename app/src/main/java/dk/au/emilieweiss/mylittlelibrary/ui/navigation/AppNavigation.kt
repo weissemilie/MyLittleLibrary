@@ -44,8 +44,10 @@ fun AppNavigation() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val showBottomBar = tabFor(backStackEntry) != null
 
-    val uid = if (authState.isLoggedIn) FirebaseAuth.getInstance().currentUser?.uid else null
-    val requestsViewModel: RequestsViewModel? = uid?.let { viewModel(key = "requests_$it") }
+    val libraryEntry = remember(backStackEntry) {
+        runCatching { navController.getBackStackEntry(Screen.Library.route) }.getOrNull()
+    }
+    val requestsViewModel: RequestsViewModel? = libraryEntry?.let { viewModel(viewModelStoreOwner = it) }
     val pendingRequestCount = requestsViewModel?.uiState?.collectAsState()?.value?.pendingIncomingCount ?: 0
 
     val accountNavigation = remember(navController) {
